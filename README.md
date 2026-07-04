@@ -101,6 +101,17 @@ My-WYSIWYG is designed to be developer-friendly. It creates a dynamic `contented
 
 Here is how you can interact with the editor programmatically.
 
+### Write html programmatically in the textarea
+You can interact with the editor instance programmatically using built-in methods.
+```javascript
+const editor = new MyWysiwyg('#editor');
+
+// Set or clear the editor's content programmatically
+// This automatically updates character counts and the hidden textarea
+editor.setHtml(''); 
+editor.setHtml('<p>New <b>content</b>!</p>');
+```
+
 ### Listening to Real-Time Changes (Events)
 If you need to trigger actions while the user is typing (e.g., for live character counters, real-time previews, or auto-saving), you should listen to the `input` event delegated to the `.my-wysiwyg-editor` class.
 
