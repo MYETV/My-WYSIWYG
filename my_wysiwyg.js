@@ -561,4 +561,18 @@ class MyWysiwyg {
         };
         return svgs[action] || action;
     }
+
+    /**
+     * Programmatically sets the HTML content of the editor.
+     * Use an empty string '' to clear the editor completely.
+     * @param {string} html - The HTML content to insert
+     */
+    setHtml(html) {
+        // Set the content in the visual editor div
+        this.editor.innerHTML = html;
+
+        // Re-trigger the input handler to automatically sync the hidden textarea,
+        // update the character counters, and toggle the empty state placeholder
+        this._handleInput();
+    }
 }
