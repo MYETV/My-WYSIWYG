@@ -154,34 +154,77 @@
 .my-wysiwyg-hidden { display: none !important; }
 
 /* Popups (Emoji & Tooltips) */
+
+/* Updated Emoji Picker Container */
 .my-wysiwyg-emoji-picker {
     display: none;
     position: absolute;
-    width: 220px;
+    width: 280px; /* Expanded width for grid layout */
+    max-height: 320px; /* Restrict height for scrolling */
+    overflow-y: auto; /* Enable vertical scroll */
     background: var(--my-wysiwyg-bg);
     border: 1px solid var(--my-wysiwyg-border);
     border-radius: var(--my-wysiwyg-radius);
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    padding: 8px;
+    padding: 10px;
     z-index: 1000;
-    flex-wrap: wrap;
+}
+
+/* Toggle visibility via block instead of flex for proper flow */
+.my-wysiwyg-emoji-picker.show { 
+    display: block; 
+}
+
+/* Emoji Category Section */
+.my-wysiwyg-emoji-category {
+    margin-bottom: 15px;
+}
+
+.my-wysiwyg-emoji-category:last-child {
+    margin-bottom: 0;
+}
+
+/* Sticky Category Titles */
+.my-wysiwyg-emoji-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #666;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: -10px; /* Offset to keep title flush at the top while scrolling */
+    background: var(--my-wysiwyg-bg); /* Match container background to hide items scrolling behind */
+    padding: 5px 0;
+    z-index: 1; 
+}
+
+/* Emoji Grid Layout */
+.my-wysiwyg-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
     gap: 4px;
 }
-.my-wysiwyg-emoji-picker.show { 
-    display: flex; 
-}
+
+/* Individual Emoji Button */
 .my-wysiwyg-emoji-btn { 
     background: transparent; 
     border: none; 
-    font-size: 20px; 
+    font-size: 18px; /* Optimized size for dense grid */
     cursor: pointer; 
     padding: 4px; 
-    border-radius: 4px; 
+    border-radius: var(--my-wysiwyg-radius); 
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
+
 .my-wysiwyg-emoji-btn:hover { 
     background: var(--my-wysiwyg-btn-hover); 
 }
 
+/* Link Tooltip */
 .my-wysiwyg-link-tooltip {
     position: absolute; display: none; background: #212529; color: #fff;
     padding: 6px 12px; border-radius: 4px; font-size: 13px; z-index: 1001;

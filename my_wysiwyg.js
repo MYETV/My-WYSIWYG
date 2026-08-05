@@ -28,7 +28,13 @@ class MyWysiwyg {
                 'undo', 'redo', '|', 
                 'html'
             ],
-            emojis: ['😀','😂','😍','😎','😢','😡','👍','👎','❤️','🔥','✨','🎉']
+            emojis: {
+                'Smileys': ['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕'],
+                'Gestures & People': ['👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','👀','👁','👅','👄','💋','🩸'],
+                'Nature': ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🕷','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊','🐅','🐆','🦓','🦍','🐘','🦛','🦏','🐪','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐈','🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🍁','🍂','🍃','🍄','🌍','🌕','☀️','⭐','☁️','⛈','🌤','🌧','🌨','🌩','🌪','🌈','⚡','❄️','🔥','💧','🌊'],
+                'Food & Drink': ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🥪','🌮','🌯','🥗','🥘','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍚','🍘','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','☕','🍵','🧃','🥤','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🍾','🧊'],
+                'Objects & Symbols': ['⌚','📱','💻','⌨️','🖥','🖨','🖱','📷','📹','🎥','📞','☎️','📺','📻','🎙','⏱','⏰','⏳','🔋','🔌','💡','🔦','💸','💵','💶','💷','💰','💳','💎','⚖️','🧰','🔧','🔨','⚒','⚙️','🧱','🔫','💣','🧨','🔪','🗡','⚔️','🛡','🚬','🔮','🩹','🩺','💊','💉','🩸','🧬','🦠','🧪','🌡','🧹','🧻','🚽','🚿','🛁','🧼','🔑','🚪','🛏','🧸','🖼','🛍','🛒','🎁','🎈','🎀','🎊','🎉','✉️','📦','📊','📈','📉','🗓','📅','🗑','📋','📁','📂','📰','📓','📚','📖','🔖','🔗','📎','✂️','🖊','✏️','🔍','🔎','🔒','🔓','❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','✅','❌','⭕','🛑','⛔','🚫','💯','❗','❓','❕','❔','🎵','🎶']
+            }
         }, options);
 
         this.i18n = typeof MyWysiwygI18n !== 'undefined' && MyWysiwygI18n[this.options.lang] 
@@ -185,20 +191,46 @@ class MyWysiwyg {
     _buildEmojiPicker() {
         this.emojiPicker = document.createElement('div');
         this.emojiPicker.className = 'my-wysiwyg-emoji-picker';
-        this.options.emojis.forEach(emoji => {
-            const btn = document.createElement('button');
-            btn.className = 'my-wysiwyg-emoji-btn';
-            btn.type = 'button';
-            btn.innerHTML = emoji;
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this._restoreSelection();
-                document.execCommand('insertText', false, emoji);
-                this.emojiPicker.classList.remove('show');
-                this._handleInput();
+        
+        // Iterate through each category defined in options
+        for (const [categoryName, emojiArray] of Object.entries(this.options.emojis)) {
+            
+            // Create category container
+            const categorySection = document.createElement('div');
+            categorySection.className = 'my-wysiwyg-emoji-category';
+            
+            // Create category title
+            const categoryTitle = document.createElement('div');
+            categoryTitle.className = 'my-wysiwyg-emoji-title';
+            categoryTitle.innerText = categoryName;
+            categorySection.appendChild(categoryTitle);
+
+            // Create grid for emojis within this category
+            const grid = document.createElement('div');
+            grid.className = 'my-wysiwyg-emoji-grid';
+
+            // Populate grid with buttons
+            emojiArray.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = 'my-wysiwyg-emoji-btn';
+                btn.type = 'button';
+                btn.innerHTML = emoji;
+                btn.title = emoji; // Hover accessibility
+                
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this._restoreSelection();
+                    document.execCommand('insertText', false, emoji);
+                    this.emojiPicker.classList.remove('show');
+                    this._handleInput();
+                });
+                
+                grid.appendChild(btn);
             });
-            this.emojiPicker.appendChild(btn);
-        });
+
+            categorySection.appendChild(grid);
+            this.emojiPicker.appendChild(categorySection);
+        }
     }
 
     /**
