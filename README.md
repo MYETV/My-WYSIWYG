@@ -1,22 +1,29 @@
 # My-WYSIWYG
-A lightweight, modern, and zero-dependency Vanilla JavaScript WYSIWYG (What You See Is What You Get) text editor. 
+A lightweight, modern, and zero-dependency Vanilla JavaScript WYSIWYG (What You See Is What You Get) text editor.
 
-Designed to seamlessly replace standard HTML `<textarea>` elements, **My-WYSIWYG** provides a rich text editing experience with a fully responsive toolbar, inline SVG icons, dynamic character limits, and smart positioning for dropdowns.
+Designed to seamlessly replace standard HTML `<textarea>` elements, **My-WYSIWYG** delivers a rich editing experience with active toolbar state tracking, inline popover dialogs, keyboard shortcuts, drag-and-drop image upload hooks, light/dark/auto themes, full ARIA accessibility, and multi-layer XSS sanitization.
 
 ## ✨ Features
 
 * **Zero Dependencies:** No jQuery, no FontAwesome, no heavy frameworks. Pure Vanilla JS and CSS.
-* **Responsive Toolbar:** Gracefully collapses into a single line, hiding overflowing tools behind an expandable toggle.
-* **Smart Dropdowns:** Tooltips and emoji pickers dynamically calculate their position to avoid getting clipped by container borders.
-* **Hard Character Limits:** Intercepts both typing (`keydown`) and `paste` events to enforce strict character limits without breaking HTML tags.
-* **Frontend Security:** Built-in sanitization for malicious URL protocols (`javascript:`, `data:`) and HTML entity escaping for code blocks.
-* **i18n Ready:** Easily translatable through a dedicated dictionary file.
-* **Native Inputs:** Utilizes the browser's native Color Picker for a footprint-free experience.
+* **Light / Dark / Auto Themes:** Built-in theme switching (`'light'`, `'dark'`, `'auto'`) with `prefers-color-scheme` support.
+* **Active Toolbar State Sync:** Automatically highlights active formatting buttons (`bold`, `italic`, `underline`, `strikeThrough`, `ul`, `ol`, `blockquote`, alignments) and syncs dropdowns (`heading`, `fontName`, `fontSize`) with the current cursor selection.
+* **Rich Block & Inline Formatting:** Includes Headings (`H1`–`H4`), Blockquote, Strikethrough, Highlight Color, Clear Formatting, Lists (with `Tab`/`Shift+Tab` indent/outdent), Code Blocks, and Horizontal Rules.
+* **Inline Popover Dialogs (No `prompt()`):** Theme-aware inline popovers for inserting/editing links (`URL`, `Text`, `Open in new tab`), images (`URL`, `Alt text`, optional file upload), and videos (automatic YouTube/Vimeo watch-URL-to-embed conversion).
+* **Drag & Drop + Clipboard Image Uploads:** Optional `onImageUpload` async hook to upload pasted or dropped images directly to your backend.
+* **Keyboard Shortcuts:** `Ctrl/Cmd + B` (Bold), `Ctrl/Cmd + I` (Italic), `Ctrl/Cmd + U` (Underline), `Ctrl/Cmd + K` (Link), `Tab`/`Shift+Tab` inside lists, and `Esc` to close popovers or exit fullscreen.
+* **Fullscreen & Read-Only Modes:** Toggle distraction-free fullscreen editing or lock the editor into read-only mode at runtime.
+* **Word & Character Counter + Hard Limits:** Live character and word counts in the status bar with strict `keydown` and `paste` limit enforcement.
+* **Lazy-Loaded Categorized Emoji Picker:** Hundreds of categorized emojis rendered lazily on first open via single-listener event delegation.
+* **Frontend Security:** Inert `<template>` DOM sanitizer stripping dangerous tags (`<script>`, `<object>`, `<embed>`, `<style>`, untrusted `<iframe>`), `on*` handlers, unsafe CSS values, and obfuscated `javascript:`/`vbscript:`/`data:` URIs. Automatically adds `rel="noopener noreferrer"` on `target="_blank"` links.
+* **Accessibility (ARIA):** Semantic `role="toolbar"`, `role="textbox"`, `role="dialog"`, `aria-pressed`, and keyboard navigation support.
+* **i18n Ready (20 Languages) & Minified Assets:** Ships with 20 built-in translations and production `.min.js` / `.min.css` bundles.
 
 ## 🚀 Installation
 
-Include the CSS and JS files in your HTML document. 
+Include the CSS and JS files in your HTML document.
 
+### Development (Unminified)
 ```html
 <head>
     <link rel="stylesheet" href="css/my_wysiwyg.css">
@@ -27,21 +34,32 @@ Include the CSS and JS files in your HTML document.
     <script src="js/my_wysiwyg_i18n.js"></script>
     <script src="js/my_wysiwyg.js"></script>
 </body>
+```
 
+### Production (Minified)
+```html
+<head>
+    <link rel="stylesheet" href="css/my_wysiwyg.min.css">
+</head>
+<body>
+    <textarea id="editor" name="content" placeholder="Type your text here..."></textarea>
+
+    <script src="js/my_wysiwyg_i18n.min.js"></script>
+    <script src="js/my_wysiwyg.min.js"></script>
+</body>
 ```
 
 ## 🛠️ Usage & Initialization
 
-Initialize the plugin by targeting your `<textarea>` selector and passing an optional configuration object.
+Initialize the editor by targeting your `<textarea>` selector and passing an optional configuration object.
 
 ### Basic Example
 
 ```javascript
 document.addEventListener('DOMContentLoaded', () => {
-    // Initializes with default English settings and standard toolbar
+    // Initializes with default English settings, light theme, and full toolbar
     const editor = new MyWysiwyg('#editor');
 });
-
 ```
 
 ### Advanced Configuration Example
@@ -50,163 +68,191 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const editor = new MyWysiwyg('#editor', {
         lang: 'it',                  // Use Italian dictionary
+        theme: 'auto',               // 'light' | 'dark' | 'auto'
         maxChars: 1000,              // Hard limit of 1000 characters
         minHeight: '200px',          // Starting height
         maxHeight: '600px',          // Max height before scrollbars appear
+        showWordCount: true,         // Show word count in status bar
+        readOnly: false,             // Start in editable mode
         placeholder: 'Scrivi...',    // Overrides the HTML attribute
+        // Optional async hook for drag-and-drop / paste / dialog image uploads
+        onImageUpload: async (file) => {
+            const formData = new FormData();
+            formData.append('image', file);
+            const res = await fetch('/upload.php', { method: 'POST', body: formData });
+            const data = await res.json();
+            return data.url; // Return the hosted image URL
+        },
         // Customize the toolbar layout. Use '|' for visual separators.
         toolbar: [
-            'fontName', 'fontSize', 'foreColor', '|',
-            'bold', 'italic', 'underline', '|', 
+            'heading', 'fontName', 'fontSize', 'foreColor', 'hiliteColor', '|',
+            'bold', 'italic', 'underline', 'strikeThrough', 'removeFormat', '|',
             'alignLeft', 'alignCenter', 'alignRight', 'alignJustify', '|',
-            'ul', 'ol', '|', 
-            'link', 'image', 'video', 'emoji', '|', 
-            'code', 'hr', '|', 
-            'undo', 'redo'
+            'ul', 'ol', 'blockquote', '|',
+            'link', 'image', 'video', 'emoji', '|',
+            'code', 'hr', '|',
+            'undo', 'redo', '|',
+            'fullscreen', 'html'
         ]
     });
 });
-
 ```
 
 ## ⚙️ Configuration Options
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `lang` | `string` | `'en'` | The language key matching the `MyWysiwygI18n` dictionary. |
-| `maxChars` | `number` | `Infinity` | The strict character limit. Blocks typing and truncates pasted text. |
+| `lang` | `string` | `'en'` | Language key matching the `MyWysiwygI18n` dictionary (20 locales supported). |
+| `theme` | `string` | `'light'` | Editor color theme: `'light'`, `'dark'`, or `'auto'` (follows OS preference). |
+| `maxChars` | `number` | `Infinity` | Strict character limit. Blocks typing and truncates pasted text. |
 | `minHeight` | `string` | `'150px'` | Minimum CSS height of the editable area. |
 | `maxHeight` | `string` | `'400px'` | Maximum CSS height before internal scrolling activates. |
 | `placeholder` | `string` | *(Native attr)* | Placeholder text. Defaults to the `<textarea>`'s native attribute. |
-| `toolbar` | `array` | *(Full array)* | Array of strings defining the active buttons. **See Toolbar Options below.** |
-| `emojis` | `array` | *(12 emojis)* | Array of emoji strings available in the dropdown picker. |
+| `showWordCount` | `boolean` | `true` | Displays live word count next to the character counter. |
+| `readOnly` | `boolean` | `false` | Locks the editor and disables formatting controls. |
+| `onImageUpload` | `function\|null` | `null` | Async callback `(file) => Promise<string>` returning an image URL for uploaded/dropped/pasted images. |
+| `toolbar` | `array` | *(Full array)* | Array of strings defining active toolbar items. **See Toolbar Options below.** |
+| `emojis` | `object` | *(5 categories)* | Key-value object mapping category names to arrays of emoji strings. |
 
 ### 🧰 Toolbar Options
 
-Below are all the available string values you can pass into the `toolbar` array to customize your editor's interface. 
-
 | Category | Available Values |
 | :--- | :--- |
-| **Fonts & Color** | `'fontName'`, `'fontSize'`, `'foreColor'` |
-| **Text Style** | `'bold'`, `'italic'`, `'underline'` |
+| **Blocks & Headings** | `'heading'` (Paragraph, H1–H4, Quote), `'blockquote'` |
+| **Fonts & Colors** | `'fontName'`, `'fontSize'`, `'foreColor'`, `'hiliteColor'` |
+| **Text Style** | `'bold'`, `'italic'`, `'underline'`, `'strikeThrough'`, `'removeFormat'` |
 | **Alignment** | `'alignLeft'`, `'alignCenter'`, `'alignRight'`, `'alignJustify'` |
-| **Lists** | `'ul'` (Unordered/Bullets), `'ol'` (Ordered/Numbers) |
-| **Inserts** | `'link'`, `'image'`, `'video'`, `'emoji'`, `'code'`, `'hr'` (Horizontal Line) |
-| **Actions** | `'undo'`, `'redo'`, `'html'` (Toggle Source Code) |
-| **UI Elements** | <code>'&#124;'</code> (Creates a vertical visual separator) |
+| **Lists** | `'ul'` (Unordered), `'ol'` (Ordered) |
+| **Inserts** | `'link'`, `'image'`, `'video'` (auto-converts YouTube/Vimeo links), `'emoji'`, `'code'`, `'hr'` |
+| **Actions & Views** | `'undo'`, `'redo'`, `'fullscreen'`, `'html'` (Source Code) |
+| **UI Elements** | <code>'&#124;'</code> (Vertical visual separator) |
+
+### ⌨️ Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl/Cmd + B` | Bold |
+| `Ctrl/Cmd + I` | Italic |
+| `Ctrl/Cmd + U` | Underline |
+| `Ctrl/Cmd + K` | Open Insert Link popover |
+| `Tab` / `Shift + Tab` | Indent / Outdent list item (when cursor is inside `<ul>` or `<ol>`) |
+| `Esc` | Close open popover / emoji picker / tooltip, or exit Fullscreen |
 
 ## 🔌 Developer API & Events
 
-My-WYSIWYG is designed to be developer-friendly. It creates a dynamic `contenteditable` container (`.my-wysiwyg-editor`) and synchronizes its content back to your original `<textarea>`. 
+### Methods
 
-Here is how you can interact with the editor programmatically.
-
-### Write html programmatically in the textarea
-You can interact with the editor instance programmatically using built-in methods.
 ```javascript
 const editor = new MyWysiwyg('#editor');
 
-// Set or clear the editor's content programmatically
-// This automatically updates character counts and the hidden textarea
-editor.setHtml(''); 
-editor.setHtml('<p>New <b>content</b>!</p>');
+// Set sanitized HTML content programmatically (updates counters & textarea)
+editor.setHtml('<p>New <b>sanitized</b> content!</p>');
+editor.setHtml(''); // Clear editor
+
+// Retrieve sanitized HTML or plain text
+const html = editor.getHtml();
+const text = editor.getText();
+
+// Change theme at runtime ('light' | 'dark' | 'auto')
+editor.setTheme('dark');
+
+// Toggle or force fullscreen mode
+editor.toggleFullscreen();      // Toggle
+editor.toggleFullscreen(false); // Exit fullscreen
+
+// Toggle read-only mode
+editor.setReadOnly(true);
+
+// Tear down the editor, remove global listeners, and restore original <textarea>
+editor.destroy();
 ```
 
-### Listening to Real-Time Changes (Events)
-If you need to trigger actions while the user is typing (e.g., for live character counters, real-time previews, or auto-saving), you should listen to the `input` event delegated to the `.my-wysiwyg-editor` class.
+### Custom Events
 
-**Using Vanilla JavaScript:**
+All custom events bubble and are dispatched directly on the target `<textarea>`:
+
 ```javascript
-document.addEventListener('input', function(e) {
-    if (e.target.classList.contains('my-wysiwyg-editor')) {
-        // Extract plain text (strips out all HTML tags)
-        let plainText = e.target.innerText || e.target.textContent;
-        
-        // Extract raw HTML formatted content
-        let htmlContent = e.target.innerHTML;
-        
-        console.log('User is typing. Current text length:', plainText.length);
-    }
+const textarea = document.querySelector('#editor');
+
+textarea.addEventListener('mywysiwyg:ready', (e) => {
+    console.log('Editor ready:', e.detail.instance);
 });
 
-```
-
-**Using jQuery:**
-
-```javascript
-$(document).on('input', '.my-wysiwyg-editor', function() {
-    let plainText = $(this).text();
-    let htmlContent = $(this).html();
-    
-    console.log('Real-time text:', plainText);
+textarea.addEventListener('mywysiwyg:change', (e) => {
+    console.log('HTML:', e.detail.html);
+    console.log('Chars:', e.detail.charCount, 'Words:', e.detail.wordCount);
 });
 
+textarea.addEventListener('mywysiwyg:limit', (e) => {
+    console.warn(`Limit reached (${e.detail.charCount}/${e.detail.maxChars})`);
+});
 ```
 
-### Retrieving the Data
+### Retrieving Data for Form Submissions
 
-You do not need to call any custom methods to extract the data for your backend. The plugin operates as a "puppeteer", automatically syncing the visual HTML back to your original hidden `<textarea>`'s `value` attribute on blur or form submission.
+The original `<textarea>` is continuously kept in sync, so standard form submissions and value lookups work out of the box:
 
 ```javascript
-// Simply grab the value of your original element as you normally would!
-let finalHtmlToSubmit = document.querySelector('#editor').value;
-
-// Or in jQuery: 
-// let finalHtmlToSubmit = $('#editor').val();
-
+const finalHtmlToSubmit = document.querySelector('#editor').value;
 ```
 
 ## 🛡️ Security Guidelines (Crucial)
 
-**My-WYSIWYG** implements frontend safeguards (like blocking `javascript:` URIs in links and escaping HTML inside `<pre><code>` blocks) to prevent accidental Self-XSS.
+**My-WYSIWYG** implements strict client-side safeguards (inert `<template>` sanitization, attribute/handler stripping, CSS expression filtering, URI scheme blocking, `rel="noopener noreferrer"` enforcement, and clipboard HTML sanitization).
 
-However, **client-side security is never enough**. Because this editor submits raw HTML to your backend, a malicious user could bypass the JavaScript frontend entirely and send a POST request containing XSS payloads (e.g., `<img src=x onerror=alert(1)>`).
+However, **client-side security is never enough**. A malicious user can bypass the frontend entirely and send forged POST requests directly to your server.
 
 ### Backend Sanitization (PHP Example)
 
-You **must** sanitize the incoming HTML on your server before storing it in a database or rendering it to other users. Do not use simple blacklist approaches like `strip_tags()`.
-
-We strongly recommend using **[HTML Purifier](https://www.google.com/search?q=http://htmlpurifier.org/)** for a strict whitelisting approach:
+You **must** sanitize incoming HTML on your server before storing or rendering it. We strongly recommend **[HTML Purifier](http://htmlpurifier.org/)**:
 
 ```php
-// 1. Include HTML Purifier
 require_once '/path/to/HTMLPurifier.auto.php';
 
 $config = HTMLPurifier_Config::createDefault();
 $config->set('Core.Encoding', 'UTF-8');
 
-// 2. Define strictly allowed tags and attributes (Whitelisting)
-$config->set('HTML.Allowed', 'p[style|align],b,strong,i,em,u,a[href|title|target],ul,ol,li,br,span[style],pre,code,hr,img[src|alt|width|height|style],iframe[width|height|src|frameborder|allowfullscreen],font[face|size|color]');
+// Strictly whitelist allowed tags and attributes
+$config->set('HTML.Allowed', 'p[style|align],h1,h2,h3,h4,blockquote,b,strong,i,em,u,s,strike,a[href|title|target|rel],ul,ol,li,br,span[style],pre,code,hr,img[src|alt|width|height|style],iframe[width|height|src|frameborder|allowfullscreen],font[face|size|color]');
 
-// 3. Allow IFrames ONLY from trusted sources (e.g., YouTube embedded videos)
+// Allow IFrames ONLY from trusted video providers
 $config->set('HTML.SafeIframe', true);
 $config->set('URI.SafeIframeRegexp', '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%');
 
-// 4. Force safe protocols for links
+// Enforce safe URL schemes
 $config->set('URI.AllowedSchemes', array('http' => true, 'https' => true, 'mailto' => true));
 
 $purifier = new HTMLPurifier($config);
-
-// 5. Clean the raw POST data securely
 $safe_html = $purifier->purify($_POST['content']);
-
 ```
 
-## 🌍 Adding Languages (i18n)
+## 🌍 Supported Languages (i18n)
 
-To add a new language, simply expand the `MyWysiwygI18n` object in the `my_wysiwyg_i18n.js` file:
+Built-in translations for **20 languages**:
+
+| Code | Language | Code | Language |
+| :--- | :--- | :--- | :--- |
+| `en` | English | `hi` | Hindi |
+| `it` | Italian | `ko` | Korean |
+| `es` | Spanish | `tr` | Turkish |
+| `fr` | French | `nl` | Dutch |
+| `de` | German | `pl` | Polish |
+| `pt` | Portuguese | `id` | Indonesian |
+| `ru` | Russian | `vi` | Vietnamese |
+| `zh` | Chinese (Simplified) | `th` | Thai |
+| `ja` | Japanese | `el` | Greek |
+| `ar` | Arabic | `bn` | Bengali |
+
+To add another language, extend the `MyWysiwygI18n` object in `my_wysiwyg_i18n.js`:
 
 ```javascript
-const MyWysiwygI18n = {
-    en: { /* English strings */ },
-    it: { /* Italian strings */ },
-    es: {
-        bold: 'Negrita',
-        italic: 'Cursiva',
-        // ... translate remaining keys
-    }
+MyWysiwygI18n.sv = {
+    heading: 'Rubrik',
+    paragraph: 'Stycke',
+    bold: 'Fet',
+    italic: 'Kursiv',
+    // ... translate remaining keys
 };
-
 ```
 
 ## 📄 License
